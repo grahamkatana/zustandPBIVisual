@@ -1,79 +1,72 @@
 {
-    "dataRoles": [
-        {
-            "displayName": "Category Data",
-            "name": "category",
-            "kind": "Grouping"
-        },
-        {
-            "displayName": "Measure Data",
-            "name": "measure",
-            "kind": "Measure"
-        }
-    ],
-    "objects": {
-        "dataPoint": {
-            "properties": {
-                "defaultColor": {
-                    "type": {
-                        "fill": {
-                            "solid": {
-                                "color": true
-                            }
-                        }
-                    }
-                },
-                "showAllDataPoints": {
-                    "type": {
-                        "bool": true
-                    }
-                },
-                "fill": {
-                    "type": {
-                        "fill": {
-                            "solid": {
-                                "color": true
-                            }
-                        }
-                    }
-                },
-                "fillRule": {
-                    "type": {
-                        "fill": {}
-                    }
-                },
-                 "fontSize": {
-                    "type": {
-                        "formatting": {
-                            "fontSize": true
-                        }
-                    }
-                }
-            }
-        }
+  "privileges": [
+    {
+      "name": "LocalStorage",
+      "essential": false
+    }
+  ],
+  "dataRoles": [
+    {
+      "displayName": "📋 Dimensions",
+      "name": "dimensions",
+      "kind": "Grouping",
+      "description": "Add categorical fields (text, dates, etc.)"
     },
-    "dataViewMappings": [
+    {
+      "displayName": "📈 Measures", 
+      "name": "measures",
+      "kind": "Measure",
+      "description": "Add numeric measures for analysis"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "conditions": [
         {
-            "categorical": {
-                "categories": {
-                    "for": {
-                        "in": "category"
-                    },
-                    "dataReductionAlgorithm": {
-                        "top": {}
-                    }
-                },
-                "values": {
-                    "select": [
-                        {
-                            "bind": {
-                                "to": "measure"
-                            }
-                        }
-                    ]
-                }
-            }
+          "dimensions": { "max": 15 },
+          "measures": { "max": 20 }
         }
-    ],
-    "privileges": []
+      ],
+      "categorical": {
+        "categories": {
+          "for": { "in": "dimensions" },
+          "dataReductionAlgorithm": { "top": { "count": 1000 } }
+        },
+        "values": {
+          "select": [
+            { "for": { "in": "measures" } }
+          ]
+        }
+      }
+    }
+  ],
+  "objects": {
+    "general": {
+      "displayName": "General Settings",
+      "properties": {
+        "formatString": {
+          "type": { "formatting": { "formatString": true } }
+        }
+      }
+    },
+    "appearance": {
+      "displayName": "Appearance",
+      "properties": {
+        "theme": {
+          "displayName": "Color Theme",
+          "type": {
+            "enumeration": [
+              { "displayName": "Light", "value": "light" },
+              { "displayName": "Dark", "value": "dark" },
+              { "displayName": "Auto", "value": "auto" }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "supportsHighlight": true,
+  "sorting": { "default": {} },
+  "supportsKeyboardFocus": true,
+  "supportsLandingPage": false
 }

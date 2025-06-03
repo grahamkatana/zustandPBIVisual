@@ -1,77 +1,69 @@
-/*
-*  Power BI Visual CLI
-*
-*  Copyright (c) Microsoft Corporation
-*  All rights reserved.
-*  MIT License
-*
-*  Permission is hereby granted, free of charge, to any person obtaining a copy
-*  of this software and associated documentation files (the ""Software""), to deal
-*  in the Software without restriction, including without limitation the rights
-*  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-*  copies of the Software, and to permit persons to whom the Software is
-*  furnished to do so, subject to the following conditions:
-*
-*  The above copyright notice and this permission notice shall be included in
-*  all copies or substantial portions of the Software.
-*
-*  THE SOFTWARE IS PROVIDED *AS IS*, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-*  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-*  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-*  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-*  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-*  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-*  THE SOFTWARE.
-*/
-"use strict";
-
-import powerbi from "powerbi-visuals-api";
-import { FormattingSettingsService } from "powerbi-visuals-utils-formattingmodel";
+import "core-js/stable";
 import "./../style/visual.less";
+import * as React from "react";
+import * as ReactDOM from "react-dom/client";
+import powerbi from "powerbi-visuals-api";
 
+import IVisual = powerbi.extensibility.visual.IVisual;
 import VisualConstructorOptions = powerbi.extensibility.visual.VisualConstructorOptions;
 import VisualUpdateOptions = powerbi.extensibility.visual.VisualUpdateOptions;
-import IVisual = powerbi.extensibility.visual.IVisual;
 
-import { VisualFormattingSettingsModel } from "./settings";
+import { App } from "./App";
 
 export class Visual implements IVisual {
     private target: HTMLElement;
-    private updateCount: number;
-    private textNode: Text;
-    private formattingSettings: VisualFormattingSettingsModel;
-    private formattingSettingsService: FormattingSettingsService;
+    private reactRoot: HTMLElement;
+    private root: ReactDOM.Root | null = null;
 
-    constructor(options: VisualConstructorOptions) {
-        console.log('Visual constructor', options);
-        this.formattingSettingsService = new FormattingSettingsService();
+    constructor(options?: VisualConstructorOptions) {
+        console.log('🚀 [Visual] Constructor - Zustand Power BI Visual initialized');
+        if (!options || !options.element) {
+            console.error('❌ [Visual] Invalid constructor options');
+            throw new Error('Visual constructor requires valid options with element');
+        }
         this.target = options.element;
-        this.updateCount = 0;
-        if (document) {
-            const new_p: HTMLElement = document.createElement("p");
-            new_p.appendChild(document.createTextNode("Update count:"));
-            const new_em: HTMLElement = document.createElement("em");
-            this.textNode = document.createTextNode(this.updateCount.toString());
-            new_em.appendChild(this.textNode);
-            new_p.appendChild(new_em);
-            this.target.appendChild(new_p);
+
+        // Create React root element
+        this.reactRoot = document.createElement('div');
+        this.reactRoot.id = 'zustand-pbi-root';
+        this.reactRoot.style.width = '100%';
+        this.reactRoot.style.height = '100%';
+        this.target.appendChild(this.reactRoot);
+
+        // Create React 18 root
+        this.root = ReactDOM.createRoot(this.reactRoot);
+
+        console.log('✅ [Visual] React root created and mounted');
+    }
+
+    public update(options: VisualUpdateOptions): void {
+        console.log('🔄 [Visual] Update called with options:', {
+            type: options.type,
+            dataViews: options.dataViews?.length || 0,
+            viewport: options.viewport
+        });
+
+        const dataView = options.dataViews && options.dataViews[0] ? options.dataViews[0] : null;
+
+        // Create React app with data and viewport
+        const appElement = React.createElement(App, {
+            data: dataView,
+            viewport: options.viewport
+        });
+
+        console.log('🎨 [Visual] Rendering React app');
+
+        // Use React 18 render method
+        if (this.root) {
+            this.root.render(appElement);
         }
     }
 
-    public update(options: VisualUpdateOptions) {
-        this.formattingSettings = this.formattingSettingsService.populateFormattingSettingsModel(VisualFormattingSettingsModel, options.dataViews[0]);
-
-        console.log('Visual update', options);
-        if (this.textNode) {
-            this.textNode.textContent = (this.updateCount++).toString();
+    public destroy(): void {
+        console.log('🧹 [Visual] Destroy called - cleaning up');
+        if (this.root) {
+            this.root.unmount();
+            this.root = null;
         }
-    }
-
-    /**
-     * Returns properties pane formatting model content hierarchies, properties and latest formatting values, Then populate properties pane.
-     * This method is called once every time we open properties pane or when the user edit any format property. 
-     */
-    public getFormattingModel(): powerbi.visuals.FormattingModel {
-        return this.formattingSettingsService.buildFormattingModel(this.formattingSettings);
     }
 }

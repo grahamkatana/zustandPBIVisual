@@ -1,0 +1,17 @@
+{
+		"version": "1.0.0.0",
+		"author": {"name":"Graham Katana","email":"graykatanakenny@gmail.com"},
+		"resources": [
+			{
+				"resourceId": "rId0",
+				"sourceType": 5,
+				"file": "resources/zustandPBIVisual5E259D45E6EF4A2693339EB48D985310.pbiviz.json"
+			}
+		],
+		"visual": {"name":"zustandPBIVisual","displayName":"ZustandPBIVisual","guid":"zustandPBIVisual5E259D45E6EF4A2693339EB48D985310","visualClassName":"Visual","version":"1.0.0.0","description":"PBI with Zustand","supportUrl":"https://www.projectbook.co.za","gitHubUrl":""},
+		"metadata": {
+			"pbivizjson": {
+				"resourceId": "rId0"
+			}
+		}
+	}

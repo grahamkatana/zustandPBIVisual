@@ -1,6 +1,7 @@
 {
-  "name": "visual",
-  "description": "default_template_value",
+  "name": "zustand-pbi-visual",
+  "description": "Power BI Visual with Zustand State Management and React Router",
+  "main": "src/visual.ts",
   "version": "1.0.0.0",
   "repository": {
     "type": "default_template_value",
@@ -15,8 +16,9 @@
   },
   "dependencies": {
     "@types/d3": "7.4.3",
+    "core-js": "^3.42.0",
     "d3": "7.9.0",
-    "powerbi-visuals-api": "5.11.0",
+    "powerbi-visuals-api": "~5.3.0",
     "powerbi-visuals-utils-formattingmodel": "6.0.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -24,6 +26,9 @@
     "zustand": "^4.5.7"
   },
   "devDependencies": {
+    "@types/powerbi-visuals-tools": "^1.11.11",
+    "@types/react": "^18.3.23",
+    "@types/react-dom": "^18.3.7",
     "@typescript-eslint/eslint-plugin": "^8.8.0",
     "eslint": "^9.11.1",
     "eslint-plugin-powerbi-visuals": "^1.0.0",
