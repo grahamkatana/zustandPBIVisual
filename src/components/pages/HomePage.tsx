@@ -1,33 +1,35 @@
 import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouterStore } from "../../stores/routerStore";
 import { useDataStore } from "../../stores/dataStore";
-import { useNavigationStore } from "../../stores/navigationStore";
 
-export const HomePage: React.FC = () => {
-  const navigate = useNavigate();
-  const { navigateToPage } = useNavigationStore();
+interface HomePageProps {
+  viewport: { width: number; height: number };
+}
+
+export const HomePage: React.FC<HomePageProps> = ({ viewport }) => {
+  const { navigateTo } = useRouterStore();
   const { hasData, getDataSummary } = useDataStore();
 
   const summary = getDataSummary();
 
   useEffect(() => {
-    console.log("🏠 [HomePage] Component rendered");
+    console.log("🏠 [HomePage] Component rendered with custom router");
     console.log("📊 [HomePage] Current data summary:", summary);
   }, [summary]);
 
-  const handleQuickNavigation = (path: string, page: number) => {
-    navigate(path);
-    navigateToPage(page);
+  const handleQuickNavigation = (routeId: string) => {
+    console.log(`🏠 [HomePage] Quick navigation to: ${routeId}`);
+    navigateTo(routeId);
   };
 
   return (
     <div className="page home-page">
       <div className="hero-section">
         <div className="hero-content">
-          <h1 className="hero-title">🚀 Zustand Power BI Visual</h1>
+          <h1 className="hero-title">🚀 Custom Router Power BI Visual</h1>
           <p className="hero-subtitle">
-            A modern Power BI custom visual built with React, Zustand state
-            management, and React Router
+            A modern Power BI visual with custom routing, Zustand state
+            management, and React components
           </p>
         </div>
       </div>
@@ -36,38 +38,38 @@ export const HomePage: React.FC = () => {
         <h2>✨ Features</h2>
         <div className="features-grid">
           <div className="feature-card">
-            <div className="feature-icon">🏪</div>
-            <h3>Zustand State Management</h3>
+            <div className="feature-icon">🧭</div>
+            <h3>Custom Router</h3>
             <p>
-              Centralized state management for all your Power BI data with
-              reactive updates and detailed logging
+              Iframe-compatible routing system built specifically for Power BI's
+              sandboxed environment
             </p>
           </div>
 
           <div className="feature-card">
-            <div className="feature-icon">🧭</div>
-            <h3>React Router Navigation</h3>
+            <div className="feature-icon">🏪</div>
+            <h3>Zustand State Management</h3>
             <p>
-              Smooth navigation between pages with history management and
-              URL-based routing
+              Lightweight, reactive state management with automatic data
+              synchronization
             </p>
           </div>
 
           <div className="feature-card">
             <div className="feature-icon">📊</div>
-            <h3>Real-time Data Detection</h3>
+            <h3>Real-time Data Analysis</h3>
             <p>
-              Automatically detects when measures and dimensions are added or
-              removed from your visual
+              Automatic detection and analysis of Power BI measures and
+              dimensions
             </p>
           </div>
 
           <div className="feature-card">
-            <div className="feature-icon">🔍</div>
-            <h3>Detailed Analytics</h3>
+            <div className="feature-icon">⚡</div>
+            <h3>High Performance</h3>
             <p>
-              Comprehensive analysis of your data including statistics,
-              distributions, and sample values
+              Optimized for Power BI's constrained environment with minimal
+              memory footprint
             </p>
           </div>
         </div>
@@ -81,8 +83,7 @@ export const HomePage: React.FC = () => {
             <div className="empty-icon">📭</div>
             <h3>No Data Connected</h3>
             <p>
-              Add dimensions and measures to your visual to see them analyzed in
-              real-time!
+              Add dimensions and measures to your visual to start exploring!
             </p>
             <div className="getting-started">
               <h4>Getting Started:</h4>
@@ -93,7 +94,7 @@ export const HomePage: React.FC = () => {
                 <li>
                   Drag numeric fields to <strong>📈 Measures</strong>
                 </li>
-                <li>Navigate through the pages to explore your data</li>
+                <li>Use the navigation above to explore your data</li>
               </ol>
             </div>
           </div>
@@ -128,12 +129,12 @@ export const HomePage: React.FC = () => {
               <div className="quick-nav-buttons">
                 <button
                   className="quick-nav-btn measures-btn"
-                  onClick={() => handleQuickNavigation("/measures", 1)}
+                  onClick={() => handleQuickNavigation("measures")}
                   disabled={summary.totalMeasures === 0}
                 >
                   <span className="btn-icon">📈</span>
                   <div className="btn-content">
-                    <span className="btn-title">View Measures</span>
+                    <span className="btn-title">Analyze Measures</span>
                     <span className="btn-subtitle">
                       {summary.totalMeasures} available
                     </span>
@@ -142,12 +143,12 @@ export const HomePage: React.FC = () => {
 
                 <button
                   className="quick-nav-btn dimensions-btn"
-                  onClick={() => handleQuickNavigation("/dimensions", 2)}
+                  onClick={() => handleQuickNavigation("dimensions")}
                   disabled={summary.totalDimensions === 0}
                 >
                   <span className="btn-icon">📋</span>
                   <div className="btn-content">
-                    <span className="btn-title">View Dimensions</span>
+                    <span className="btn-title">Explore Dimensions</span>
                     <span className="btn-subtitle">
                       {summary.totalDimensions} available
                     </span>
@@ -163,9 +164,9 @@ export const HomePage: React.FC = () => {
         <h2>🛠️ Technology Stack</h2>
         <div className="tech-list">
           <div className="tech-item">
-            <span className="tech-name">React 18</span>
+            <span className="tech-name">Custom Router</span>
             <span className="tech-description">
-              Modern UI framework with hooks
+              State-based routing for Power BI
             </span>
           </div>
           <div className="tech-item">
@@ -175,18 +176,12 @@ export const HomePage: React.FC = () => {
             </span>
           </div>
           <div className="tech-item">
-            <span className="tech-name">React Router</span>
-            <span className="tech-description">Client-side routing</span>
+            <span className="tech-name">React 18</span>
+            <span className="tech-description">Modern UI framework</span>
           </div>
           <div className="tech-item">
             <span className="tech-name">TypeScript</span>
             <span className="tech-description">Type-safe development</span>
-          </div>
-          <div className="tech-item">
-            <span className="tech-name">Power BI Visual SDK</span>
-            <span className="tech-description">
-              Native Power BI integration
-            </span>
           </div>
         </div>
       </div>

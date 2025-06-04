@@ -1,9 +1,21 @@
 import React, { useEffect } from "react";
 import { useDataStore } from "../../stores/dataStore";
-
-export const DimensionsPage: React.FC = () => {
+interface DimensionsPageProps {
+  viewport?: { width: number; height: number };
+  params?: Record<string, any>;
+  data?: any;
+}
+export const DimensionsPage: React.FC<DimensionsPageProps> = ({
+  params,
+  data,
+}) => {
   const { dimensions, getActiveDimensions, hasData } = useDataStore();
   const activeDimensions = getActiveDimensions();
+
+  useEffect(() => {
+    console.log("📈 [MeasuresPage] Rendered with router params:", params);
+    console.log("📈 [MeasuresPage] Rendered with route data:", data);
+  }, [params, data]);
 
   useEffect(() => {
     console.log(

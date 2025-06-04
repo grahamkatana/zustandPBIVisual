@@ -1,51 +1,28 @@
 import React from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useNavigationStore } from "../../stores/navigationStore";
+import { useRouterStore } from "../../stores/routerStore";
 import { useDataStore } from "../../stores/dataStore";
 
 export const Navigation: React.FC = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { navigateToPage, goBack, canGoBack } = useNavigationStore();
-  const { getDataSummary } = useDataStore();
+  const {
+    currentRoute,
+    routes,
+    navigateTo,
+    goBack,
+    canGoBack,
+    getNavigationHistory,
+  } = useRouterStore();
 
+  const { getDataSummary } = useDataStore();
   const summary = getDataSummary();
 
-  const navItems = [
-    {
-      path: "/",
-      label: "App Info",
-      icon: "🏠",
-      page: 0,
-      description: "About this application",
-    },
-    {
-      path: "/measures",
-      label: "Measures",
-      icon: "📈",
-      page: 1,
-      description: `${summary.totalMeasures} measures`,
-      badge: summary.totalMeasures,
-    },
-    {
-      path: "/dimensions",
-      label: "Dimensions",
-      icon: "📋",
-      page: 2,
-      description: `${summary.totalDimensions} dimensions`,
-      badge: summary.totalDimensions,
-    },
-  ];
-
-  const handleNavigation = (path: string, page: number) => {
-    console.log(`🧭 [Navigation] Navigating to ${path} (page ${page})`);
-    navigate(path);
-    navigateToPage(page);
+  const handleNavigation = (routeId: string) => {
+    console.log(`🧭 [Navigation] User clicked: ${routeId}`);
+    navigateTo(routeId);
   };
 
   const handleGoBack = () => {
+    console.log("🧭 [Navigation] User clicked back");
     goBack();
-    navigate(-1);
   };
 
   return (
@@ -64,26 +41,44 @@ export const Navigation: React.FC = () => {
       </div>
 
       <div className="nav-items">
-        {navItems.map((item) => (
-          <button
-            key={item.path}
-            className={`nav-item ${
-              location.pathname === item.path ? "active" : ""
-            }`}
-            onClick={() => handleNavigation(item.path, item.page)}
-          >
-            <div className="nav-item-content">
-              <div className="nav-item-header">
-                <span className="nav-icon">{item.icon}</span>
-                <span className="nav-label">{item.label}</span>
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span className="nav-badge">{item.badge}</span>
+        {routes.map((route) => {
+          const isActive = currentRoute === route.id;
+          const isDisabled = route.requiresData && !summary.totalFields;
+
+          // Get badge count for data-driven routes
+          let badge: number | null = null;
+          if (route.id === "measures") {
+            badge = summary.totalMeasures;
+          } else if (route.id === "dimensions") {
+            badge = summary.totalDimensions;
+          }
+
+          return (
+            <button
+              key={route.id}
+              className={`nav-item ${isActive ? "active" : ""} ${
+                isDisabled ? "disabled" : ""
+              }`}
+              onClick={() => !isDisabled && handleNavigation(route.id)}
+              disabled={isDisabled}
+              title={route.description}
+            >
+              <div className="nav-item-content">
+                <div className="nav-item-header">
+                  <span className="nav-icon">{route.icon}</span>
+                  <span className="nav-label">{route.name}</span>
+                  {badge !== null && badge > 0 && (
+                    <span className="nav-badge">{badge}</span>
+                  )}
+                </div>
+                <span className="nav-description">{route.description}</span>
+                {isDisabled && (
+                  <span className="nav-status">Requires data</span>
                 )}
               </div>
-              <span className="nav-description">{item.description}</span>
-            </div>
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
 
       <div className="nav-footer">
@@ -95,7 +90,37 @@ export const Navigation: React.FC = () => {
             📦 {summary.dataPoints.toLocaleString()} data points
           </span>
         </div>
+
+        <NavigationHistory />
       </div>
     </nav>
+  );
+};
+
+// Mini component to show navigation history
+const NavigationHistory: React.FC = () => {
+  const { getNavigationHistory } = useRouterStore();
+  const history = getNavigationHistory();
+
+  if (history.length <= 1) return null;
+
+  return (
+    <div className="navigation-history">
+      <details className="history-details">
+        <summary className="history-summary">
+          📝 Navigation History ({history.length})
+        </summary>
+        <div className="history-list">
+          {history.slice(-5).map((entry, index) => (
+            <div key={index} className="history-item">
+              <span className="history-route">{entry.route}</span>
+              <span className="history-time">
+                {entry.timestamp.toLocaleTimeString()}
+              </span>
+            </div>
+          ))}
+        </div>
+      </details>
+    </div>
   );
 };

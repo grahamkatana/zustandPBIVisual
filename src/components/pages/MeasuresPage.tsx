@@ -1,7 +1,11 @@
 import React, { useEffect } from "react";
 import { useDataStore } from "../../stores/dataStore";
-
-export const MeasuresPage: React.FC = () => {
+interface MeasuresPageProps {
+  viewport?: { width: number; height: number };
+  params?: Record<string, any>;
+  data?: any;
+}
+export const MeasuresPage: React.FC<MeasuresPageProps> = ({ params, data }) => {
   const { measures, getActiveMeasures, hasData } = useDataStore();
   const activeMeasures = getActiveMeasures();
 
@@ -19,6 +23,10 @@ export const MeasuresPage: React.FC = () => {
       })),
     });
   }, [measures, activeMeasures]);
+  useEffect(() => {
+    console.log("📈 [MeasuresPage] Rendered with router params:", params);
+    console.log("📈 [MeasuresPage] Rendered with route data:", data);
+  }, [params, data]);
 
   if (!hasData || measures.length === 0) {
     return (

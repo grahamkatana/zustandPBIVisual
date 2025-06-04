@@ -1,6 +1,6 @@
 import React from "react";
-import { Outlet } from "react-router-dom";
 import { Navigation } from "./Navigation";
+import { CustomRouter } from "../Router/CustomRouter";
 import { useDataSync } from "../../hooks/useDataSync";
 
 interface AppLayoutProps {
@@ -27,7 +27,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ viewport }) => {
       <main className="main-content">
         {isLoading && (
           <div className="loading-overlay">
-            <div className="loading-spinner">Loading...</div>
+            <div className="loading-spinner">⏳ Loading...</div>
           </div>
         )}
 
@@ -38,7 +38,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ viewport }) => {
           </div>
         )}
 
-        <Outlet />
+        <CustomRouter viewport={viewport} />
       </main>
     </div>
   );
