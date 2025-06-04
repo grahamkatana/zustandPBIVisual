@@ -44,6 +44,12 @@
     "general": {
       "displayName": "General Settings",
       "properties": {
+        "showFieldNames":{
+          "displayName": "Show Field Names",
+          "type": { "boolean": true },
+          "default": false
+
+        },
         "formatString": {
           "type": { "formatting": { "formatString": true } }
         }

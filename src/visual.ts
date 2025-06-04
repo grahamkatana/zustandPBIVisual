@@ -14,6 +14,7 @@ export class Visual implements IVisual {
     private target: HTMLElement;
     private reactRoot: HTMLElement;
     private root: ReactDOM.Root | null = null;
+    private viewMode: powerbi.ViewMode = powerbi.ViewMode.View;
 
     constructor(options?: VisualConstructorOptions) {
         console.log('🚀 [Visual] Constructor - Zustand Power BI Visual initialized');
@@ -40,8 +41,10 @@ export class Visual implements IVisual {
         console.log('🔄 [Visual] Update called with options:', {
             type: options.type,
             dataViews: options.dataViews?.length || 0,
-            viewport: options.viewport
+            viewport: options.viewport,
+            // this.viewMode: options.viewMode
         });
+        console.log('🔍 [Visual] Current view mode:', options.viewMode);
 
         const dataView = options.dataViews && options.dataViews[0] ? options.dataViews[0] : null;
 
