@@ -76,6 +76,15 @@ const defaultRoutes: Route[] = [
         description: 'Explore categorical dimensions and distributions',
         component: 'DimensionsPage',
         requiresData: true
+    },
+    {
+        id: 'analytics',
+        path: '/analytics',
+        name: 'Analytics',
+        icon: '🔍',
+        description: 'Tabular data exploration and filtering',
+        component: 'TableAnalysisPage',
+        requiresData: true
     }
 ];
 

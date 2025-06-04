@@ -6,6 +6,7 @@ import { useDataStore } from "../../stores/dataStore";
 import { HomePage } from "../pages/HomePage";
 import { MeasuresPage } from "../pages/MeasuresPage";
 import { DimensionsPage } from "../pages/DimensionsPage";
+import { TableAnalysisPage } from "../pages/TableAnalysisPage";
 
 interface CustomRouterProps {
   viewport: { width: number; height: number };
@@ -51,6 +52,17 @@ export const CustomRouter: React.FC<CustomRouterProps> = ({ viewport }) => {
         }
         return (
           <DimensionsPage
+            viewport={viewport}
+            params={currentParams}
+            data={currentData}
+          />
+        );
+      case "analytics":
+        if (route?.requiresData && !hasData) {
+          return <DataRequiredMessage routeName="Analytics" />;
+        }
+        return (
+          <TableAnalysisPage
             viewport={viewport}
             params={currentParams}
             data={currentData}
